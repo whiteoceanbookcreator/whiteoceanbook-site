@@ -1,11 +1,8 @@
-// Firebase Console > Project settings (gear icon) > General > "Your apps" > Web app
-// wahan "SDK setup and configuration" mein "Config" chuno aur ye values copy karo.
-// Note: ye values public hoti hain (har website mein dikhti hain). Data ki suraksha
-// Firebase ke Security Rules aur login se hoti hai, inhe chhupane se nahi.
+// Firebase Console > Project settings > General > Your apps > contacts-web
 export const firebaseConfig = {
-  apiKey: "PASTE_API_KEY_HERE",
-  authDomain: "PASTE-PROJECT-ID.firebaseapp.com",
-  databaseURL: "https://PASTE-PROJECT-ID-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "PASTE-PROJECT-ID",
-  appId: "PASTE_APP_ID",
+  apiKey: "AIzaSyByM_wKrNyU2pxh4SW1V24VBFZuaKJFolA",
+  authDomain: "whiteoceanbook-contacts.firebaseapp.com",
+  databaseURL: "https://whiteoceanbook-contacts-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "whiteoceanbook-contacts",
+  appId: "1:360023396100:web:1f077a9f30d28320ab8a51",
 };
