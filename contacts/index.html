@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1A202C">
+<title>Contacts | WhiteOceanBook</title>
+<style>
+  :root { --blue:#1F5FA8; --green:#1E7B45; --red:#C53030; --amber:#B7791F;
+          --ink:#1A202C; --grey:#5A6472; --line:#E2E8F0; --bg:#F5F7FA; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+         background:var(--bg); color:var(--ink); }
+  header { background:var(--ink); color:#fff; padding:12px 20px; display:flex; align-items:center;
+           justify-content:space-between; gap:10px; flex-wrap:wrap; }
+  header h1 { font-size:19px; margin:0; }
+  .hright { display:flex; align-items:center; gap:10px; flex-wrap:wrap; font-size:13px; }
+  .pill { padding:5px 11px; border-radius:999px; font-size:12.5px; font-weight:600; background:#4A5568; color:#fff; }
+  .pill.on { background:var(--green); } .pill.warn { background:var(--amber); } .pill.off { background:var(--red); }
+  main { max-width:980px; margin:20px auto; padding:0 14px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:18px; margin-bottom:16px;
+          box-shadow:0 1px 2px rgba(0,0,0,.04); }
+  .banner { border-color:#FEB2B2; background:#FFF5F5; color:var(--red); font-weight:600; }
+  .note { color:var(--grey); font-size:13px; margin:10px 0 0; }
+  form.add { display:grid; grid-template-columns:2fr 1.4fr 1.4fr auto auto; gap:10px; align-items:end; }
+  label { font-size:12px; color:var(--grey); display:block; margin-bottom:4px; font-weight:600; }
+  input { width:100%; padding:10px 12px; border:1px solid #CBD5E0; border-radius:8px; font-size:15px; }
+  input:focus { outline:2px solid #90CDF4; border-color:var(--blue); }
+  button { padding:10px 16px; border:0; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer; }
+  button[hidden], [hidden] { display:none !important; }
+  .primary { background:var(--blue); color:#fff; } .ghost { background:#EDF2F7; color:var(--ink); }
+  .danger { background:#FED7D7; color:var(--red); } .link { background:none; color:#CBD5E0; padding:4px 6px; }
+  button:disabled { opacity:.6; cursor:wait; }
+  .toolbar { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:8px; flex-wrap:wrap; }
+  .toolbar input { max-width:320px; }
+  .muted { color:var(--grey); font-size:13px; }
+  table { width:100%; border-collapse:collapse; }
+  th, td { text-align:left; padding:10px 8px; border-bottom:1px solid var(--line); font-size:14px; vertical-align:middle; }
+  th { font-size:12px; text-transform:uppercase; color:var(--grey); letter-spacing:.04em; }
+  td.meta { color:var(--grey); font-size:12px; white-space:nowrap; }
+  td.actions { text-align:right; white-space:nowrap; }
+  td.actions button { padding:6px 10px; font-size:13px; margin-left:4px; }
+  tr.editing td { background:#EBF4FF; }
+  tr.flash td { animation:flash 1.4s ease; }
+  @keyframes flash { from { background:#FEFCBF; } to { background:transparent; } }
+  .empty { text-align:center; color:var(--grey); padding:26px; }
+  .login { max-width:380px; margin:60px auto; }
+  .login h2 { margin:0 0 4px; font-size:20px; }
+  .login form { display:grid; gap:12px; margin-top:16px; }
+  .err { color:var(--red); font-size:13px; min-height:18px; }
+  #toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:var(--ink); color:#fff;
+           padding:10px 16px; border-radius:8px; font-size:14px; opacity:0; transition:opacity .25s;
+           pointer-events:none; max-width:90vw; z-index:5; }
+  #toast.show { opacity:1; } #toast.err { background:var(--red); }
+  @media (max-width:720px) {
+    form.add { grid-template-columns:1fr 1fr; }
+    thead { display:none; }
+    table, tbody { display:block; width:100%; }
+    tbody tr { display:grid; grid-template-columns:1fr auto; gap:2px 10px; padding:10px 2px;
+               border-bottom:1px solid var(--line); }
+    tbody td { display:block; border:0; padding:1px 4px; }
+    tbody td:nth-child(1) { grid-column:1; font-weight:600; font-size:15px; }
+    tbody td:nth-child(2), tbody td:nth-child(3) { grid-column:1; color:var(--grey); white-space:nowrap; }
+    tbody td.meta { grid-column:1; display:block; font-size:11.5px; }
+    tbody td.actions { grid-column:2; grid-row:1 / span 4; align-self:center; }
+    tbody td.empty { grid-column:1 / -1; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Contacts</h1>
+  <div class="hright" id="hright" hidden>
+    <span id="netPill" class="pill" hidden>Web offline</span>
+    <span id="laptopPill" class="pill" title="">Laptop: ...</span>
+    <span id="userEmail"></span>
+    <button id="logoutBtn" class="link" type="button">Logout</button>
+  </div>
+</header>
+
+<main>
+  <div id="setupMsg" class="card banner" hidden>
+    config.js mein Firebase ki details nahi bhari gayi hain. SETUP_GUIDE ka Step 6 dekho.
+  </div>
+
+  <!-- LOGIN -->
+  <section id="loginView" class="card login" hidden>
+    <h2>Login</h2>
+    <div class="muted">Firebase mein banaya hua email aur password daalo.</div>
+    <form id="loginForm" autocomplete="on">
+      <div><label for="email">Email</label><input id="email" type="email" required autocomplete="username"></div>
+      <div><label for="password">Password</label><input id="password" type="password" required autocomplete="current-password"></div>
+      <div id="loginErr" class="err"></div>
+      <button id="loginBtn" class="primary" type="submit">Login</button>
+      <button id="resetBtn" class="ghost" type="button">Password bhool gaye?</button>
+    </form>
+  </section>
+
+  <!-- APP -->
+  <section id="appView" hidden>
+    <div id="denied" class="card banner" hidden></div>
+
+    <div class="card">
+      <form id="form" class="add" autocomplete="off">
+        <div><label for="name">Name</label><input id="name" maxlength="100" required></div>
+        <div><label for="number">Number</label><input id="number" maxlength="25" placeholder="+91 98765 43210"></div>
+        <div><label for="country">Country</label><input id="country" maxlength="60" list="countries" placeholder="India"></div>
+        <button id="saveBtn" class="primary" type="submit">Add</button>
+        <button id="cancelBtn" class="ghost" type="button" hidden>Cancel</button>
+      </form>
+      <datalist id="countries">
+        <option value="India"><option value="USA"><option value="UK"><option value="UAE">
+        <option value="Canada"><option value="Australia"><option value="Nepal"><option value="Singapore">
+      </datalist>
+      <p id="laptopNote" class="note"></p>
+    </div>
+
+    <div class="card">
+      <div class="toolbar">
+        <input id="search" placeholder="Search: name / number / country">
+        <span class="muted"><span id="count">0</span> contacts</span>
+      </div>
+      <table>
+        <thead><tr><th>Name</th><th>Number</th><th>Country</th><th class="meta">Last change</th><th></th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<div id="toast"></div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
